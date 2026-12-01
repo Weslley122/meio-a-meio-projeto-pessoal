@@ -53,7 +53,8 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       // /api vai para o Spring Boot. Para o navegador é o mesmo endereço, então não há CORS.
       proxy: {
-        '/api': 'http://127.0.0.1:8080',
+        // API_PROXY vem do scripts/dev.mjs quando a API sobe em outra porta.
+        '/api': process.env.API_PROXY || 'http://127.0.0.1:8080',
       },
     },
   }

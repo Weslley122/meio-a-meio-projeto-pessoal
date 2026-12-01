@@ -19,7 +19,7 @@ try {
   console.log('FALHOU vite: nao instalado');
 }
 if (falhou) {
-  console.log('Instalacao incompleta. Rode reinstalar.cmd.');
+  console.log('Instalacao incompleta. Apague a pasta web/node_modules e rode npm run dev de novo.');
   process.exit(1);
 }
 console.log('Instalacao conferida.');

@@ -1,0 +1,15 @@
+{
+  "name": "meio-a-meio",
+  "private": true,
+  "description": "Sobe a API e o app web juntos. Veja o README.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "postinstall": "npm --prefix web install --no-fund --no-audit",
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "npm --prefix web run dev",
+    "build": "npm --prefix web run build",
+    "preview": "npm --prefix web run preview"
+  }
+}

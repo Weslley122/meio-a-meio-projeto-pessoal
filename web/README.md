@@ -8,13 +8,12 @@ e acompanha o pedido; o dono recebe os pedidos num painel e avança cada etapa.
 
 ## Como rodar
 
-1. Suba o back-end: dois cliques em `backend\rodar-backend.cmd` (porta 8080).
-2. Suba este app: dois cliques em `rodar-web.cmd`. Na primeira vez ele roda `npm install`.
-3. Abra o endereço que aparecer (normalmente `http://localhost:5173`).
+Na raiz do repositório, `npm run dev` (ou dois cliques em `iniciar.cmd` no Windows) sobe a API e
+este app juntos e abre o navegador em `http://localhost:5173`.
 
 Login do dono para testar o painel: telefone `99999999999`, senha `admin123`.
 
-Pelo terminal, o equivalente é `npm install` e depois `npm run dev`.
+Para subir só este app (com a API já rodando em outro lugar): `npm install` e `npm run dev` aqui dentro.
 
 ## O que tem
 
