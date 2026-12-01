@@ -32,8 +32,7 @@ export default function App() {
       <PedidoAtivoProvider>
       <SacolaProvider>
         <AvisoProvider>
-          {/* As duas flags adotam já o comportamento do React Router 7 e tiram os avisos do console. */}
-          <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <BrowserRouter>
             <VoltaAoTopo />
             <Routes>
               <Route path="/" element={<SoVisitante><Capa /></SoVisitante>} />
