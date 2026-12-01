@@ -19,6 +19,8 @@ import Rota from './pages/Rota';
 import Perfil from './pages/Perfil';
 import EditarPerfil from './pages/EditarPerfil';
 import Painel from './pages/Painel';
+import Termos from './pages/Termos';
+import Privacidade from './pages/Privacidade';
 
 /*
   As URLs continuam as da primeira versão (/home, /carrinho, /admin...),
@@ -49,6 +51,10 @@ export default function App() {
               <Route path="/perfil/editar" element={<SoLogado><EditarPerfil /></SoLogado>} />
 
               <Route path="/admin" element={<SoDono><Painel /></SoDono>} />
+
+              {/* Abertas para todos, logado ou não. */}
+              <Route path="/termos" element={<Termos />} />
+              <Route path="/privacidade" element={<Privacidade />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </BrowserRouter>

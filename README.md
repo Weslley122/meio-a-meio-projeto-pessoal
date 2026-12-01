@@ -14,32 +14,55 @@ acompanha o pedido em tempo real; o dono recebe os pedidos num painel e avança 
 
 **Cliente:** criar conta (com confirmação de 18+), buscar produtos sem se preocupar com acento,
 montar a sacola (que sobrevive a recarregar a página), ver quanto falta para a entrega grátis,
-escolher Pix, cartão ou dinheiro na entrega, acompanhar o pedido atualizando sozinho e ver a
-distância da loja até ele pelo GPS.
+escolher Pix, cartão ou dinheiro na entrega, acompanhar o pedido atualizando sozinho, cancelar
+o pedido pelo app enquanto ele não saiu para entrega e ver a distância da loja até ele pelo GPS.
 
-**Dono da loja:** painel com pedidos em aberto e entregues, aviso quando chega pedido novo,
-botão para avançar a etapa, atalho para ligar ou chamar o cliente no WhatsApp e definição do
-ponto da loja por GPS ou coordenadas coladas do Google Maps.
+**Dono da loja:** painel com pedidos em aberto, entregues e cancelados, aviso quando chega pedido
+novo ou quando um cliente cancela, botão para avançar a etapa, atalho para ligar ou chamar o
+cliente no WhatsApp e definição do ponto da loja por GPS ou coordenadas coladas do Google Maps.
 
 ![Painel do dono no computador](docs/painel-computador.png)
 
+## Interface
+
+A primeira versão tinha os vícios de tela gerada em série: saudação "Boa noite, Fulano", carrossel
+de avisos repetindo o que já estava na tela, ponto laranja pulsando como "ao vivo", etiquetas em
+pílula colorida, ícones em quadradinhos laranja, barra de abas com desfoque de vidro e uma promessa
+fixa de "chega em 35 a 50 minutos" que nenhum cálculo sustentava. Saiu tudo. O que ficou:
+
+- **Uma cor de destaque, com função.** O laranja do letreiro da loja só marca ação (botão de
+  comprar, etiqueta de preço) e o que está em andamento. Pedido entregue fica em cinza, porque já
+  acabou; cancelado em vermelho. O resto é preto, branco e cinza, com borda de 1 px no lugar de sombra.
+- **Situação do pedido em texto, não em selo.** "Separando" em laranja é mais rápido de ler que uma
+  pílula com bolinha piscando, e não disputa atenção com o preço.
+- **Movimento só como resposta.** Nada anima sozinho. A sacolinha balança pela alça quando um
+  produto entra nela (no topo, no menu e na coluna da sacola), que é o único aviso de que o toque
+  funcionou sem cobrir a tela. É a única animação que continua com "reduzir movimento" ligado:
+  é pequena, curta e disparada pela própria pessoa.
+- **Categorias em grade fixa.** Ícone numa caixa de tamanho fixo e nome numa área de duas linhas,
+  então "Gelo" e "Águas e sucos" ficam com ícone na mesma altura. No computador são 4 colunas:
+  com 8 numa fileira, em notebook os nomes vazavam um para dentro do outro.
+- **Cancelar sem janela por cima.** O primeiro toque abre a confirmação no próprio card ("Não dá
+  para desfazer"); o segundo cancela. Some sozinho quando o pedido sai para entrega.
+- **Termos de uso e política de privacidade** escritos a partir do que o código faz de verdade:
+  endereço cifrado, senha só em hash, GPS usado uma vez e descartado, registros de segurança
+  apagados em 30 dias. A regra de entrega nos termos vem das mesmas constantes que a sacola usa.
+
 ## Como rodar
 
-Pré-requisitos: JDK 21 e Node.js 20 ou mais novo.
+Pré-requisitos: JDK 21 (ou mais novo) e Node.js 20 (ou mais novo). Maven não precisa: o wrapper
+baixa sozinho.
 
 ```bash
-# 1. API (porta 8080) — o Maven Wrapper baixa o Maven sozinho
-cd backend
-./mvnw spring-boot:run        # no Windows: mvnw.cmd spring-boot:run
-
-# 2. App web (porta 5173), em outro terminal
-cd web
-npm install
 npm run dev
 ```
 
-Abra `http://localhost:5173`. No Windows também dá para usar os atalhos `backend/rodar-backend.cmd`
-e `web/rodar-web.cmd`.
+Um comando só, na raiz: instala as dependências do app web se faltarem, sobe a API (porta 8080),
+espera ela responder, sobe o app (porta 5173) e abre o navegador. Ctrl+C encerra os dois.
+No Windows, dois cliques em `iniciar.cmd` fazem o mesmo.
+
+Na primeira vez o Maven baixa as dependências da API, então leva alguns minutos; depois sobe em
+segundos. O log completo da API fica em `backend/logs/api-dev.log`.
 
 Login do dono para testar o painel: telefone `99999999999`, senha `admin123`
 (criado automaticamente na primeira execução, junto com os 30 produtos). Essa senha só vale no
@@ -66,7 +89,8 @@ Testes (incluindo os de segurança): `cd backend && ./mvnw test`, ou `backend/te
   `CORS_ORIGIN`). Sem `JWT_SECRET` a chave é sorteada a cada subida; no perfil `prod` não há padrão
   nenhum e a API não sobe se faltar algum.
 - **Acessibilidade:** texto branco no laranja da marca dava 2,9:1 de contraste, então os botões usam
-  texto preto (6,4:1); foco visível no teclado; animações desligadas para quem pede menos movimento.
+  texto preto (6,4:1); foco visível no teclado; animações desligadas para quem pede menos movimento
+  (menos o balanço curto da sacola, explicado em [Interface](#interface)).
 - **Ícones e ilustrações próprios** em SVG, sem fotos de marcas (a loja não tem direito de uso).
 
 Mais detalhes em [`web/README.md`](web/README.md) e [`backend/README.md`](backend/README.md).

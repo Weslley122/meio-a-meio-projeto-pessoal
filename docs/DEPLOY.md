@@ -88,6 +88,19 @@ Depois, no Passo 3, use a URL do Cloudflare no `CORS_ORIGIN`.
 
 ---
 
+## Domínio próprio
+
+Um endereço como `meioameiodocarlinho.com.br` passa mais confiança que `onrender.com`.
+
+1. Registre o domínio. Para `.com.br`, o registro é no https://registro.br (pede CPF ou CNPJ).
+2. **App web:** no Render, abra o Static Site → **Settings → Custom Domains → Add**, digite
+   `www.seudominio.com.br` e crie no DNS o registro `CNAME` que o Render mostrar.
+   (No Cloudflare Pages: **Custom domains → Set up a domain**.)
+3. **API (opcional):** repita na API com `api.seudominio.com.br`. Se fizer isso, troque
+   `VITE_API_URL` para `https://api.seudominio.com.br/api` e faça um novo deploy do app web.
+4. Troque `CORS_ORIGIN` da API para `https://www.seudominio.com.br` (sem `/` no fim).
+5. O HTTPS do domínio novo sai sozinho, em alguns minutos, depois que o DNS propagar.
+
 ## O que este demo NÃO é
 
 - **Os dados reiniciam.** O H2 vive na memória do contêiner; a cada restart (e o plano free
@@ -102,5 +115,6 @@ Depois, no Passo 3, use a URL do Cloudflare no `CORS_ORIGIN`.
 
 1. Banco gerenciado + perfil `prod` (`SPRING_PROFILES_ACTIVE=prod`), que exige todas as variáveis.
 2. Backup do banco.
-3. LGPD: base legal, política de privacidade, exclusão a pedido.
+3. LGPD: base legal e exclusão a pedido. As páginas `/privacidade` e `/termos` já existem no app;
+   revise o texto com o dono da loja e acrescente CNPJ e um contato oficial.
 4. Plano pago (ou outro host) para a API não dormir.

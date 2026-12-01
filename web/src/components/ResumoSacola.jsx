@@ -5,6 +5,7 @@ import MedidorEntrega from './MedidorEntrega';
 import ProdutoArte from './ProdutoArte';
 import { Botao, Contador } from './ui';
 import { IconeSacolinha } from './icones';
+import SacolaTremendo from './SacolaTremendo';
 
 export function Totais({ subtotal, taxaEntrega, total, className = '' }) {
   return (
@@ -75,8 +76,11 @@ export default function ResumoSacola({ naLateral = false }) {
   return (
     <div>
       {naLateral && (
-        <h2 className="mb-2 flex items-baseline justify-between text-xl font-bold">
-          Sacola
+        <h2 className="mb-2 flex items-center justify-between text-xl font-bold">
+          <span className="flex items-center gap-2">
+            <SacolaTremendo className="size-6" />
+            Sacola
+          </span>
           <span className="num text-sm font-normal text-poeira">
             {sacola.quantidade} {sacola.quantidade === 1 ? 'item' : 'itens'}
           </span>

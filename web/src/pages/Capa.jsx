@@ -1,38 +1,29 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Porta from '../components/Porta';
 import { Botao } from '../components/ui';
-import { IconeGalao, IconeGelo, IconeLongNeck, IconeMoto } from '../components/icones';
-
-const DESTAQUES = [
-  { Icone: IconeLongNeck, texto: 'Cerveja e refrigerante gelados' },
-  { Icone: IconeGelo, texto: 'Gelo em cubo e em barra' },
-  { Icone: IconeGalao, texto: 'Água, sucos e mercearia' },
-];
 
 export default function Capa() {
   const navigate = useNavigate();
   return (
     <Porta fotoAlta>
       <h1 className="text-[28px] font-bold leading-tight sm:text-[34px]">
-        O depósito do bairro, agora entregando na sua porta.
+        Cerveja gelada, gelo e mercearia do Meio a Meio, entregues em casa.
       </h1>
 
-      <ul className="mt-6 space-y-3">
-        {DESTAQUES.map(({ Icone, texto }) => (
-          <li key={texto} className="flex items-center gap-3 text-[17px]">
-            <Icone className="size-6 shrink-0 text-laranja-texto" />
-            {texto}
-          </li>
-        ))}
-      </ul>
+      <p className="mt-5 text-[17px] text-poeira">
+        Você monta o pedido aqui e paga na entrega, por Pix, cartão ou dinheiro.
+      </p>
 
-      <div className="mt-7 flex items-start gap-3 rounded-[14px] bg-chao p-4">
-        <IconeMoto className="mt-0.5 size-7 shrink-0" />
-        <p className="text-[15px]">
-          <span className="font-bold">Entrega grátis a partir de R$ 150.</span> Abaixo disso, a taxa é de R$ 20 em
-          qualquer ponto da área de entrega.
-        </p>
-      </div>
+      <dl className="mt-6 divide-y divide-linha border-y border-linha text-[15px]">
+        <div className="flex justify-between gap-4 py-3">
+          <dt>Pedido a partir de R$ 150</dt>
+          <dd className="font-bold">Entrega grátis</dd>
+        </div>
+        <div className="flex justify-between gap-4 py-3">
+          <dt>Abaixo de R$ 150</dt>
+          <dd className="num font-bold">R$ 20 de entrega</dd>
+        </div>
+      </dl>
 
       <div className="mt-8 space-y-3">
         <Botao onClick={() => navigate('/registro')}>Criar conta</Botao>
@@ -40,7 +31,16 @@ export default function Capa() {
           Já tenho conta
         </Botao>
       </div>
+
       <p className="mt-6 text-sm text-poeira">Venda de bebida alcoólica só para maiores de 18 anos.</p>
+      <p className="mt-2 flex gap-4 text-sm">
+        <Link to="/termos" className="text-poeira underline underline-offset-4 hover:text-tinta">
+          Termos de uso
+        </Link>
+        <Link to="/privacidade" className="text-poeira underline underline-offset-4 hover:text-tinta">
+          Política de privacidade
+        </Link>
+      </p>
     </Porta>
   );
 }

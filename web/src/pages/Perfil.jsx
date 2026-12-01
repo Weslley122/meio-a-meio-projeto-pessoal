@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Estrutura from '../components/Estrutura';
 import { Botao } from '../components/ui';
 import { IconeCelular, IconeLapis, IconePino, IconeSair } from '../components/icones';
@@ -20,14 +20,12 @@ export default function Perfil() {
 
   return (
     <Estrutura titulo="Perfil" largura="estreita">
-      <div className="flex items-center gap-4">
+      <div className="flex flex-col items-center text-center">
         <span className="grid size-16 shrink-0 place-items-center rounded-[14px] bg-tinta font-letreiro text-xl text-chao">
           {iniciais(usuario?.nome)}
         </span>
-        <div className="min-w-0">
-          <p className="truncate text-xl font-bold">{usuario?.nome}</p>
-          <p className="text-poeira">{isAdmin ? 'Dono da loja' : 'Cliente'}</p>
-        </div>
+        <p className="mt-3 max-w-full truncate text-xl font-bold">{usuario?.nome}</p>
+        <p className="text-poeira">{isAdmin ? 'Dono da loja' : 'Cliente'}</p>
       </div>
 
       <dl className="mt-6 divide-y divide-linha rounded-[14px] border border-linha bg-papel">
@@ -61,6 +59,15 @@ export default function Perfil() {
           Sair da conta
         </button>
       </div>
+
+      <p className="mt-10 flex justify-center gap-5 border-t border-linha pt-5 text-sm lg:hidden">
+        <Link to="/termos" className="text-poeira underline underline-offset-4 hover:text-tinta">
+          Termos de uso
+        </Link>
+        <Link to="/privacidade" className="text-poeira underline underline-offset-4 hover:text-tinta">
+          Política de privacidade
+        </Link>
+      </p>
     </Estrutura>
   );
 }

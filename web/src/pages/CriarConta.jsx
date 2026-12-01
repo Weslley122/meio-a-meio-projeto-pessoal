@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Porta from '../components/Porta';
 import { Botao, Campo, Erro } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useAviso } from '../context/AvisoContext';
-import { mascaraTelefone, primeiroNome, soDigitos } from '../lib/formato';
+import { mascaraTelefone, soDigitos } from '../lib/formato';
 import { TrocaConta } from './Entrar';
 
 /** Confere no navegador o que dá pra conferir antes de ir ao servidor. */
@@ -39,7 +39,7 @@ export default function CriarConta() {
     setEnviando(true);
     try {
       await registrar({ ...f, telefone: soDigitos(f.telefone) });
-      avisar(`Conta criada. Boas compras, ${primeiroNome(f.nome)}.`);
+      avisar('Conta criada.');
       navigate('/home');
     } catch (err) {
       setErro(err.message);
@@ -92,6 +92,17 @@ export default function CriarConta() {
         <Botao type="submit" disabled={enviando}>
           {enviando ? 'Criando conta...' : 'Criar conta'}
         </Botao>
+        <p className="text-sm text-poeira">
+          Ao criar a conta, você aceita os{' '}
+          <Link to="/termos" className="font-bold text-tinta underline underline-offset-4">
+            Termos de uso
+          </Link>{' '}
+          e a{' '}
+          <Link to="/privacidade" className="font-bold text-tinta underline underline-offset-4">
+            Política de privacidade
+          </Link>
+          .
+        </p>
       </form>
     </Porta>
   );

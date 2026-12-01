@@ -27,11 +27,15 @@ export function SacolaProvider({ children }) {
     }
   }, [itens]);
 
+  // Hora do último "adicionar": a sacolinha usa para balançar (ver SacolaTremendo).
+  const [adicionadoEm, setAdicionadoEm] = useState(0);
+
   const adicionar = useCallback((produto) => {
     setItens((atual) => {
       const qtd = atual[produto.id]?.quantidade || 0;
       return { ...atual, [produto.id]: { produto, quantidade: qtd + 1 } };
     });
+    setAdicionadoEm(Date.now());
   }, []);
 
   const tirarUm = useCallback((produtoId) => {
@@ -84,13 +88,14 @@ export function SacolaProvider({ children }) {
       entregaGratis,
       faltaParaGratis: Math.max(0, ENTREGA_GRATIS_A_PARTIR - subtotal),
       progresso: Math.min(1, subtotal / ENTREGA_GRATIS_A_PARTIR),
+      adicionadoEm,
       adicionar,
       tirarUm,
       remover,
       esvaziar,
       sincronizar,
     };
-  }, [itens, adicionar, tirarUm, remover, esvaziar, sincronizar]);
+  }, [itens, adicionadoEm, adicionar, tirarUm, remover, esvaziar, sincronizar]);
 
   return <SacolaContext.Provider value={valor}>{children}</SacolaContext.Provider>;
 }

@@ -4,8 +4,7 @@ import Porta from '../components/Porta';
 import { IconeAlerta } from '../components/icones';
 import { Botao, Campo, Erro } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
-import { useAviso } from '../context/AvisoContext';
-import { mascaraTelefone, primeiroNome, soDigitos } from '../lib/formato';
+import { mascaraTelefone, soDigitos } from '../lib/formato';
 
 export function TrocaConta({ atual }) {
   const base = 'flex-1 rounded-[8px] py-2.5 text-center text-[15px] font-bold';
@@ -26,7 +25,6 @@ export function TrocaConta({ atual }) {
 export default function Entrar() {
   const navigate = useNavigate();
   const { login } = useAuth();
-  const avisar = useAviso();
   const [telefone, setTelefone] = useState('');
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
@@ -38,8 +36,8 @@ export default function Entrar() {
     setEnviando(true);
     try {
       // O back-end compara só os dígitos, então a máscara não atrapalha.
-      const r = await login({ telefone: soDigitos(telefone), senha });
-      avisar(`Olá de novo, ${primeiroNome(r.usuario.nome)}.`);
+      // Sem aviso de "bem-vindo": a loja abrindo já confirma que entrou.
+      await login({ telefone: soDigitos(telefone), senha });
       navigate('/home');
     } catch (err) {
       setErro(err.message);
@@ -77,8 +75,8 @@ export default function Entrar() {
         </Botao>
         {/* Engenharia social: o golpe mais comum em app de entrega é "confirmar o pedido"
             pedindo senha ou código por mensagem. Avisar no lugar onde a senha é digitada. */}
-        <p className="flex items-start gap-2.5 rounded-[10px] bg-laranja-claro px-3.5 py-3 text-sm leading-snug text-tinta">
-          <IconeAlerta className="mt-px size-5 shrink-0 text-laranja-texto" />
+        <p className="flex items-start gap-2.5 border-t border-linha pt-4 text-sm leading-snug text-poeira">
+          <IconeAlerta className="mt-px size-5 shrink-0 text-tinta" />
           <span>
             Ninguém do Meio a Meio pede sua senha por WhatsApp, ligação ou SMS. Se pedirem, é golpe.
           </span>

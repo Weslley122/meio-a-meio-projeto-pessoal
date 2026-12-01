@@ -24,6 +24,14 @@ export const ETAPAS = [
 
 export const ULTIMA_ETAPA = ETAPAS.length - 1;
 
+/** Status fora da sequência: o cliente cancelou. Mesmo número do back-end (PedidoService.CANCELADO). */
+export const CANCELADO = 4;
+
+/** Até qual etapa o cliente cancela sozinho pelo app: recebido ou separando. */
+export const CANCELA_ATE = 1;
+
+export const podeCancelar = (pedido) => pedido.status <= CANCELA_ATE;
+
 /** Mesma regra do back-end (PedidoService). O valor cobrado de verdade é o que o servidor devolve. */
 export const ENTREGA_GRATIS_A_PARTIR = 150;
 export const TAXA_ENTREGA = 20;

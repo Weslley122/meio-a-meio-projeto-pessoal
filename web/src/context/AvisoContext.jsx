@@ -31,7 +31,7 @@ export function AvisoProvider({ children }) {
         {aviso && (
           <div
             key={aviso.chave}
-            className="flex max-w-sm animate-subir items-start gap-2.5 rounded-[10px] bg-tinta px-4 py-3 text-[15px] font-bold text-chao shadow-[0_8px_24px_rgb(0_0_0/0.25)]"
+            className="flex max-w-sm animate-subir items-start gap-2.5 rounded-[8px] bg-tinta px-4 py-3 text-[15px] font-bold text-chao"
           >
             {erro ? (
               <IconeAlerta className="mt-px size-5 shrink-0 text-laranja" />

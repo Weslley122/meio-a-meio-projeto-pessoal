@@ -4,26 +4,18 @@ import Estrutura from '../components/Estrutura';
 import ProdutoCard from '../components/ProdutoCard';
 import ResumoSacola from '../components/ResumoSacola';
 import MedidorEntrega from '../components/MedidorEntrega';
-import Vitrine from '../components/Vitrine';
-import PedidoAoVivo from '../components/PedidoAoVivo';
+import PedidoEmAndamento from '../components/PedidoEmAndamento';
 import { Botao, Erro, Esqueleto, Vazio } from '../components/ui';
 import { IconeBusca, IconeFechar, IconePino, IconeSeta, IconeVoltar } from '../components/icones';
 import { listarProdutos } from '../api/produtos';
 import { useAuth } from '../context/AuthContext';
 import { useSacola } from '../context/SacolaContext';
 import { CATEGORIAS } from '../lib/catalogo';
-import { dinheiro, primeiroNome } from '../lib/formato';
+import { dinheiro } from '../lib/formato';
 
 /** Busca sem ligar para acento nem maiúscula: "agua" acha "Água". */
 function semAcento(texto) {
   return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-}
-
-function saudacao(agora = new Date()) {
-  const h = agora.getHours();
-  if (h >= 5 && h < 12) return 'Bom dia';
-  if (h >= 12 && h < 18) return 'Boa tarde';
-  return 'Boa noite';
 }
 
 /** Barra preta no pé da tela (celular) com o total e quanto falta pra entrega grátis. */
@@ -36,19 +28,19 @@ function BarraSacola() {
     {/* espaço para a barra não cobrir os últimos produtos */}
     <div className="h-20 lg:hidden" aria-hidden="true" />
     <div className="fixed inset-x-0 bottom-16 z-20 animate-subir px-3 pb-[env(safe-area-inset-bottom)] lg:hidden">
-      <div className="mx-auto flex max-w-[736px] items-center gap-3 rounded-[14px] bg-piche p-3 pl-4 shadow-[0_8px_24px_rgb(0_0_0/0.3)] ring-1 ring-white/10">
+      <div className="mx-auto flex max-w-[736px] items-center gap-3 rounded-[10px] bg-piche p-3 pl-4">
         <div className="min-w-0 flex-1">
           <MedidorEntrega escuro />
         </div>
         <button
           type="button"
           onClick={() => navigate('/carrinho')}
-          className="shrink-0 rounded-[10px] bg-laranja px-3.5 py-2 text-left font-bold leading-tight text-[#171513] transition-transform active:scale-95"
+          className="shrink-0 rounded-[8px] bg-laranja px-3.5 py-2 text-left font-bold leading-tight text-[#171513]"
         >
           <span className="block text-xs">
             Ver sacola ({quantidade})
           </span>
-          <span key={subtotal} className="num block animate-aparecer font-letreiro text-[15px]">{dinheiro(subtotal)}</span>
+          <span className="num block font-letreiro text-[15px]">{dinheiro(subtotal)}</span>
         </button>
       </div>
     </div>
@@ -177,17 +169,15 @@ export default function Loja() {
 
   return (
     <Estrutura lateral={<ResumoSacola naLateral />}>
-      <PedidoAoVivo />
+      <h1 className="sr-only">Loja</h1>
+      <PedidoEmAndamento />
 
-      <h1 className="text-2xl font-bold lg:text-[28px]">
-        {saudacao()}, {primeiroNome(usuario?.nome)}
-      </h1>
       <Link
         to="/perfil/editar"
-        className="mb-4 mt-1 flex items-center gap-1.5 text-[15px] text-poeira hover:text-tinta"
+        className="mb-4 flex items-center gap-1.5 text-[15px] text-poeira hover:text-tinta"
         aria-label={`Entregar em ${usuario?.endereco}. Alterar endereço`}
       >
-        <IconePino className="size-4 shrink-0 text-laranja-texto" />
+        <IconePino className="size-4 shrink-0" />
         <span className="truncate">
           Entregar em <span className="font-bold text-tinta">{usuario?.endereco}</span>
         </span>
@@ -204,7 +194,7 @@ export default function Loja() {
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Buscar cerveja, gelo, carvão..."
-          className="h-12 w-full rounded-full border-2 border-transparent bg-papel pl-11 pr-11 text-[17px] shadow-[0_1px_2px_rgb(23_21_19/0.06)] placeholder:text-poeira focus:border-tinta focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="h-12 w-full rounded-[10px] border-2 border-linha bg-papel pl-11 pr-11 text-[17px] placeholder:text-poeira focus:border-tinta focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         {busca && (
           <button
@@ -220,23 +210,34 @@ export default function Loja() {
 
       {!resultado && !filtro && !carregando && !erro && (
         <>
-          <Vitrine irPara={irPara} />
+          {/* A regra de entrega e pagamento em uma linha, no lugar de um carrossel de avisos. */}
+          <p className="mt-3 text-sm text-poeira">
+            Entrega grátis a partir de R$ 150 (abaixo disso, R$ 20). Você paga na entrega: Pix, cartão ou dinheiro.
+          </p>
 
-          {/* Atalhos grandes de categoria, como na tela inicial dos apps de entrega. */}
-          <nav aria-label="Categorias" className="-mx-4 mt-6 lg:mx-0">
-            <h2 className="mb-3 px-4 text-xl font-bold lg:px-0">O que você procura?</h2>
-            <ul ref={atalhos} className="rolagem-lateral flex scroll-px-4 gap-1 px-3 lg:grid lg:grid-cols-8 lg:px-0">
+          <nav aria-label="Categorias" className="-mx-4 mt-7 lg:mx-0">
+            <h2 className="mb-3 px-4 text-xl font-bold lg:px-0">Categorias</h2>
+            {/*
+              Cada quadrado tem o mesmo desenho: ícone numa caixa fixa e o nome numa área de duas
+              linhas, centralizada. Assim ícones e textos ficam na mesma altura em todos, com nome
+              de uma linha ("Gelo") ou de duas ("Águas e sucos").
+              No computador: sempre 4 colunas (duas fileiras). Com 8 numa fileira, em notebook os
+              quadrados ficavam estreitos e os nomes vazavam um para dentro do outro.
+            */}
+            <ul ref={atalhos} className="rolagem-lateral flex scroll-px-4 gap-2 px-4 lg:grid lg:grid-cols-4 lg:px-0">
               {prateleiras.map(({ id, nome, Icone }) => (
-                <li key={id} className="w-[84px] shrink-0 snap-start lg:w-auto">
+                <li key={id} className="w-[104px] shrink-0 snap-start lg:w-auto">
                   <button
                     type="button"
                     onClick={() => irPara(id)}
-                    className="group flex w-full flex-col items-center gap-1.5 rounded-[14px] p-1 text-center"
+                    className="flex w-full flex-col items-center rounded-[10px] border border-linha bg-papel px-1 pb-2.5 pt-3 hover:border-tinta"
                   >
-                    <span className="grid size-16 place-items-center rounded-[20px] bg-laranja-claro text-tinta transition-[transform,background-color] duration-150 group-hover:bg-laranja group-active:scale-90">
-                      <Icone className="size-8" />
+                    <span className="grid size-8 place-items-center">
+                      <Icone className="size-7" />
                     </span>
-                    <span className="text-[13px] font-bold leading-tight">{nome}</span>
+                    <span className="mt-1.5 flex h-[2.5em] w-full items-center justify-center text-center text-[13px] font-bold leading-[1.25] [overflow-wrap:anywhere]">
+                      {nome}
+                    </span>
                   </button>
                 </li>
               ))}
@@ -250,15 +251,15 @@ export default function Loja() {
         <nav
           aria-label="Ir para a categoria"
           aria-hidden={!barraVisivel}
-          className={`fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] z-20 border-b border-linha bg-papel/95 py-2 shadow-[0_4px_16px_rgb(0_0_0/0.06)] backdrop-blur transition-[transform,opacity] duration-200 lg:left-60 lg:right-80 lg:top-0 ${
-            barraVisivel ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-3 opacity-0'
+          className={`fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] z-20 border-b border-linha bg-papel py-2 transition-opacity duration-150 lg:left-60 lg:right-80 lg:top-0 ${
+            barraVisivel ? 'opacity-100' : 'pointer-events-none opacity-0'
           }`}
         >
           <ul
             ref={listaCategorias}
             className="rolagem-lateral mx-auto flex max-w-[760px] scroll-px-4 gap-2 px-4 lg:max-w-none lg:px-8"
           >
-            {prateleiras.map(({ id, nome, Icone }) => {
+            {prateleiras.map(({ id, nome }) => {
               const acesa = categoriaAtual === id;
               return (
                 <li key={id} className="shrink-0">
@@ -268,11 +269,10 @@ export default function Loja() {
                     data-categoria={id}
                     aria-current={acesa ? 'true' : undefined}
                     onClick={() => irPara(id)}
-                    className={`flex h-9 items-center gap-1.5 rounded-full pl-2.5 pr-3.5 text-sm font-bold transition-[background-color,color,transform] duration-200 active:scale-95 ${
-                      acesa ? 'bg-tinta text-papel' : 'bg-chao text-tinta hover:bg-laranja-claro'
+                    className={`flex h-9 items-center rounded-[8px] px-3 text-sm font-bold ${
+                      acesa ? 'bg-tinta text-papel' : 'text-poeira hover:text-tinta'
                     }`}
                   >
-                    <Icone className="size-[18px]" />
                     {nome}
                   </button>
                 </li>
@@ -317,7 +317,7 @@ export default function Loja() {
 
         {/* "Ver todos" de uma prateleira: a categoria inteira em grade. */}
         {!carregando && !erro && !resultado && aberta && (
-          <section aria-labelledby="titulo-aberta" className="animate-subir">
+          <section aria-labelledby="titulo-aberta">
             <button
               type="button"
               onClick={() => setFiltro(null)}
@@ -326,10 +326,7 @@ export default function Loja() {
               <IconeVoltar className="size-4" />
               Todas as categorias
             </button>
-            <h2 id="titulo-aberta" className="mb-4 flex items-center gap-2.5 text-2xl font-bold">
-              <span className="grid size-10 place-items-center rounded-[12px] bg-laranja-claro">
-                <aberta.Icone className="size-6" />
-              </span>
+            <h2 id="titulo-aberta" className="mb-4 flex items-baseline gap-2.5 text-2xl font-bold">
               {aberta.nome}
               <span className="num text-base font-normal text-poeira">{aberta.produtos.length}</span>
             </h2>
@@ -343,7 +340,7 @@ export default function Loja() {
 
         {!carregando && !erro && !resultado && !aberta && (
           <div className="space-y-8">
-            {prateleiras.map(({ id, nome, Icone, produtos: itens }) => (
+            {prateleiras.map(({ id, nome, produtos: itens }) => (
               <section
                 key={id}
                 id={'prateleira-' + id}
@@ -351,10 +348,7 @@ export default function Loja() {
                 className="scroll-mt-[calc(8rem+env(safe-area-inset-top))] lg:scroll-mt-16"
               >
                 <div className="mb-3 flex items-center justify-between gap-3">
-                  <h2 id={'titulo-' + id} className="flex items-center gap-2.5 text-xl font-bold">
-                    <span className="grid size-9 place-items-center rounded-[11px] bg-laranja-claro">
-                      <Icone className="size-5" />
-                    </span>
+                  <h2 id={'titulo-' + id} className="text-xl font-bold">
                     {nome}
                   </h2>
                   <button

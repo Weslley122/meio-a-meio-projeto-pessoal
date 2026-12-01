@@ -1,18 +1,15 @@
-import { ETAPAS, ULTIMA_ETAPA } from '../lib/catalogo';
+import { CANCELADO, ETAPAS, ULTIMA_ETAPA } from '../lib/catalogo';
 
-/** Etiqueta curta com a etapa do pedido. Entregue em verde; em andamento em laranja. */
+/**
+ * A etapa do pedido como texto simples, sem etiqueta colorida.
+ * Em andamento chama atenção (laranja de texto); entregue fica quieto (cinza), porque já acabou;
+ * cancelado em vermelho de texto.
+ */
 export default function Situacao({ status }) {
+  if (status === CANCELADO) return <span className="text-[15px] font-bold text-erro">Cancelado</span>;
   const entregue = status >= ULTIMA_ETAPA;
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-bold ${
-        entregue ? 'bg-verde-claro text-verde' : 'bg-laranja-claro text-laranja-texto'
-      }`}
-    >
-      <span className="relative inline-flex size-2" aria-hidden="true">
-        {!entregue && <span className="absolute inset-0 animate-aceso rounded-full bg-laranja" />}
-        <span className={`relative size-2 rounded-full ${entregue ? 'bg-verde' : 'bg-laranja'}`} />
-      </span>
+    <span className={`text-[15px] font-bold ${entregue ? 'text-poeira' : 'text-laranja-texto'}`}>
       {ETAPAS[status]?.nome ?? 'Desconhecido'}
     </span>
   );

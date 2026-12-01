@@ -21,9 +21,6 @@ export default function Porta({ children, fotoAlta = false }) {
         <div className="px-4 py-3 lg:order-1 lg:mx-auto lg:mb-8 lg:w-full lg:max-w-[618px] lg:px-0 lg:py-0">
           <Marca />
         </div>
-        <p className="hidden lg:order-3 lg:mx-auto lg:mt-4 lg:block lg:w-full lg:max-w-[618px] lg:text-[15px] lg:text-piche-poeira">
-          A loja de verdade. Os pedidos do app saem daqui.
-        </p>
       </div>
       <div className="mx-auto w-full max-w-[480px] px-4 pb-10 pt-6 lg:flex lg:max-w-[520px] lg:flex-col lg:justify-center lg:px-12 lg:py-16">
         {children}

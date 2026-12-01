@@ -6,7 +6,8 @@ import { Erro, Esqueleto } from '../components/ui';
 import { IconeCerto } from '../components/icones';
 import { buscarPedido } from '../api/pedidos';
 import { useRepetir } from '../lib/useRepetir';
-import { ETAPAS, ULTIMA_ETAPA } from '../lib/catalogo';
+import { CANCELADO, ETAPAS, ULTIMA_ETAPA, podeCancelar } from '../lib/catalogo';
+import CancelarPedido from '../components/CancelarPedido';
 import { dataHora, dinheiro, pagamento } from '../lib/formato';
 
 /** Linha do tempo das 4 etapas. Aqui a numeração faz sentido: é uma sequência de verdade. */
@@ -26,11 +27,9 @@ function LinhaDoTempo({ status }) {
               />
             )}
             <span className="relative z-10 size-8 shrink-0">
-              {agora && <span aria-hidden="true" className="absolute inset-0 animate-aceso-caixa rounded-[8px] bg-laranja" />}
               <span
-                key={feita ? 'feita' : 'aberta'}
                 className={`num relative grid size-8 place-items-center rounded-[8px] text-[15px] font-bold ${
-                  feita ? 'animate-pulo bg-tinta text-chao' : agora ? 'bg-laranja text-[#171513]' : 'border-2 border-linha bg-papel text-poeira'
+                  feita ? 'bg-tinta text-chao' : agora ? 'bg-laranja text-[#171513]' : 'border-2 border-linha bg-papel text-poeira'
                 }`}
               >
                 {feita ? <IconeCerto className="size-4" /> : i + 1}
@@ -77,12 +76,24 @@ export default function Acompanhar() {
       {pedido && (
         <div className="space-y-4">
           <section className="rounded-[14px] border border-linha bg-papel p-5">
-            <LinhaDoTempo status={pedido.status} />
+            {pedido.status === CANCELADO ? (
+              <div role="status">
+                <p className="text-lg font-bold text-erro">Pedido cancelado</p>
+                <p className="mt-1 text-[15px] text-poeira">Você cancelou este pedido. Nada será cobrado.</p>
+              </div>
+            ) : (
+              <LinhaDoTempo status={pedido.status} />
+            )}
             {!terminou && conferidoEm && (
               <p className="mt-5 border-t border-linha pt-3 text-sm text-poeira" aria-live="polite">
                 Atualiza sozinho. Última conferida às{' '}
                 {conferidoEm.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}.
               </p>
+            )}
+            {podeCancelar(pedido) && (
+              <div className="mt-4 border-t border-linha pt-4">
+                <CancelarPedido pedido={pedido} aoCancelar={setPedido} />
+              </div>
             )}
           </section>
 

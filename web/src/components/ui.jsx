@@ -78,13 +78,13 @@ export function Contador({ quantidade, nome, onMenos, onMais, compacto = false, 
   const cor = laranja ? 'bg-laranja text-[#171513]' : 'bg-tinta text-chao';
   return (
     <div className={`inline-flex select-none items-center rounded-[10px] ${cor}`}>
-      <button type="button" onClick={onMenos} className={`${tam} grid place-items-center transition-transform active:scale-90`} aria-label={`Tirar um ${nome}`}>
+      <button type="button" onClick={onMenos} className={`${tam} grid place-items-center`} aria-label={`Tirar um ${nome}`}>
         <IconeMenos className="size-4" />
       </button>
       <span className="num min-w-6 text-center text-[17px] font-bold" aria-live="polite">
         {quantidade}
       </span>
-      <button type="button" onClick={onMais} className={`${tam} grid place-items-center transition-transform active:scale-90`} aria-label={`Mais um ${nome}`}>
+      <button type="button" onClick={onMais} className={`${tam} grid place-items-center`} aria-label={`Mais um ${nome}`}>
         <IconeMais className="size-4" />
       </button>
     </div>
@@ -108,12 +108,7 @@ export function Esqueleto({ className = '' }) {
   return <div className={`animate-pulse rounded-[10px] bg-linha/60 ${className}`} />;
 }
 
-/** Ponto laranja "ao vivo": algo está acontecendo agora (pedido em andamento). */
-export function PontoAoVivo({ className = '', anel = 'ring-piche' }) {
-  return (
-    <span aria-hidden="true" className={`relative inline-flex size-2.5 ${className}`}>
-      <span className="absolute inset-0 animate-aceso rounded-full bg-laranja" />
-      <span className={`relative size-2.5 rounded-full bg-laranja ring-2 ${anel}`} />
-    </span>
-  );
+/** Pontinho parado de "tem novidade aqui" (pedido em andamento). Não pisca. */
+export function PontoAviso({ className = '' }) {
+  return <span aria-hidden="true" className={`inline-block size-2 rounded-full bg-laranja ${className}`} />;
 }

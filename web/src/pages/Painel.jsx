@@ -7,7 +7,7 @@ import { atualizarStatusPedido, todosPedidos } from '../api/pedidos';
 import { atualizarLocalizacaoLoja, obterLocalizacaoLoja } from '../api/loja';
 import { useAviso } from '../context/AvisoContext';
 import { useRepetir } from '../lib/useRepetir';
-import { ETAPAS, ULTIMA_ETAPA } from '../lib/catalogo';
+import { CANCELADO, ETAPAS, ULTIMA_ETAPA } from '../lib/catalogo';
 import { dataHora, dinheiro, pagamento, soDigitos, telefone } from '../lib/formato';
 import { pedirPosicao } from './Rota';
 
@@ -185,7 +185,8 @@ export default function Painel() {
   const [aba, setAba] = useState('abertos');
   const [avancando, setAvancando] = useState(null);
 
-  // Guarda os pedidos já vistos para avisar quando chegar um novo (sem recarregar a página).
+  // Guarda o status de cada pedido já visto para avisar, sem recarregar a página,
+  // quando chegar um novo ou quando um cliente cancelar.
   const conhecidos = useRef(null);
 
   const carregar = () =>
@@ -193,9 +194,16 @@ export default function Painel() {
       .then((lista) => {
         if (conhecidos.current) {
           const novos = lista.filter((p) => !conhecidos.current.has(p.id));
+          const cancelados = lista.filter(
+            (p) => p.status === CANCELADO && conhecidos.current.has(p.id) && conhecidos.current.get(p.id) !== CANCELADO,
+          );
           if (novos.length === 1) avisar(`Pedido novo: Nº ${novos[0].id}, de ${novos[0].clienteNome}.`);
           if (novos.length > 1) avisar(`${novos.length} pedidos novos chegaram.`);
-          if (novos.length) {
+          // O cancelamento vem depois: se os dois acontecerem juntos, o mais urgente fica na tela.
+          if (cancelados.length === 1)
+            avisar(`${cancelados[0].clienteNome} cancelou o pedido Nº ${cancelados[0].id}.`, 'erro');
+          if (cancelados.length > 1) avisar(`${cancelados.length} pedidos foram cancelados.`, 'erro');
+          if (novos.length || cancelados.length) {
             try {
               navigator.vibrate?.([10, 60, 10]);
             } catch {
@@ -203,7 +211,7 @@ export default function Painel() {
             }
           }
         }
-        conhecidos.current = new Set(lista.map((p) => p.id));
+        conhecidos.current = new Map(lista.map((p) => [p.id, p.status]));
         setPedidos(lista);
         setErro('');
       })
@@ -220,15 +228,22 @@ export default function Painel() {
       await carregar();
     } catch (e) {
       avisar(e.message, 'erro');
+      carregar(); // ex.: o cliente cancelou neste meio tempo; o card sai de "Em aberto"
     } finally {
       setAvancando(null);
     }
   }
 
   const abertos = (pedidos || []).filter((p) => p.status < ULTIMA_ETAPA).sort((a, b) => a.id - b.id);
-  const entregues = (pedidos || []).filter((p) => p.status >= ULTIMA_ETAPA).sort((a, b) => b.id - a.id);
+  const entregues = (pedidos || []).filter((p) => p.status === ULTIMA_ETAPA).sort((a, b) => b.id - a.id);
+  const cancelados = (pedidos || []).filter((p) => p.status === CANCELADO).sort((a, b) => b.id - a.id);
   const vendido = entregues.reduce((s, p) => s + Number(p.total), 0);
-  const lista = aba === 'abertos' ? abertos : entregues;
+  const lista = { abertos, entregues, cancelados }[aba];
+  const VAZIO = {
+    abertos: 'Nenhum pedido esperando.',
+    entregues: 'Nenhum pedido entregue ainda.',
+    cancelados: 'Nenhum pedido cancelado.',
+  };
 
   return (
     <Estrutura titulo="Painel da loja">
@@ -237,11 +252,11 @@ export default function Painel() {
           {[
             ['Em aberto', abertos.length],
             ['Entregues', entregues.length],
-            ['Vendido', dinheiro(vendido)], // soma dos pedidos entregues
-          ].map(([rotulo, valor]) => (
+            ['Total dos entregues', dinheiro(vendido)], // soma dos pedidos entregues
+          ].map(([rotulo, valor], i) => (
             <div
               key={rotulo}
-              className={`rounded-[14px] border border-linha bg-papel p-3 sm:p-4 ${rotulo === 'Vendido' ? 'col-span-2 sm:col-span-1' : ''}`}
+              className={`rounded-[10px] border border-linha bg-papel p-3 sm:p-4 ${i === 2 ? 'col-span-2 sm:col-span-1' : ''}`}
             >
               <dt className="text-sm text-poeira">{rotulo}</dt>
               <dd className="num mt-1 truncate font-letreiro text-lg sm:text-2xl">{pedidos ? valor : '...'}</dd>
@@ -255,6 +270,7 @@ export default function Painel() {
           {[
             ['abertos', `Em aberto (${abertos.length})`],
             ['entregues', `Entregues (${entregues.length})`],
+            ['cancelados', `Cancelados (${cancelados.length})`],
           ].map(([id, rotulo]) => (
             <button
               key={id}
@@ -274,7 +290,7 @@ export default function Painel() {
         {!pedidos && !erro && <Esqueleto className="h-60" />}
 
         {pedidos && lista.length === 0 && (
-          <Vazio Icone={IconeComanda} titulo={aba === 'abertos' ? 'Nenhum pedido esperando.' : 'Nenhum pedido entregue ainda.'}>
+          <Vazio Icone={IconeComanda} titulo={VAZIO[aba]}>
             {aba === 'abertos' ? 'Pedidos novos aparecem aqui sozinhos, a cada 15 segundos.' : null}
           </Vazio>
         )}

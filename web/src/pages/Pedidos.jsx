@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Estrutura from '../components/Estrutura';
 import Situacao from '../components/Situacao';
+import CancelarPedido from '../components/CancelarPedido';
 import { Botao, Erro, Esqueleto, Vazio } from '../components/ui';
 import { IconeComanda, IconeSeta } from '../components/icones';
 import { meusPedidos } from '../api/pedidos';
 import { useRepetir } from '../lib/useRepetir';
-import { ULTIMA_ETAPA } from '../lib/catalogo';
+import { ULTIMA_ETAPA, podeCancelar } from '../lib/catalogo';
 import { dataHora, dinheiro } from '../lib/formato';
 
 export function resumoItens(itens) {
@@ -35,6 +36,9 @@ export default function Pedidos() {
     emAndamento,
   );
 
+  /** Troca o pedido da lista pela versão que o servidor devolveu (ex.: depois de cancelar). */
+  const trocar = (atualizado) => setPedidos((lista) => lista.map((p) => (p.id === atualizado.id ? atualizado : p)));
+
   return (
     <Estrutura titulo="Seus pedidos" largura="estreita">
       <Erro>{erro}</Erro>
@@ -59,11 +63,8 @@ export default function Pedidos() {
       {pedidos?.length > 0 && (
         <ul className="space-y-3">
           {pedidos.map((p) => (
-            <li key={p.id}>
-              <Link
-                to={'/pedido/' + p.id}
-                className="flex items-center gap-3 rounded-[14px] border border-linha bg-papel p-4 hover:border-tinta"
-              >
+            <li key={p.id} className="overflow-hidden rounded-[10px] border border-linha bg-papel has-[a:hover]:border-tinta">
+              <Link to={'/pedido/' + p.id} className="flex items-center gap-3 p-4">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="num font-letreiro text-lg">Nº {p.id}</span>
@@ -77,6 +78,12 @@ export default function Pedidos() {
                 </div>
                 <IconeSeta className="size-5 shrink-0 text-poeira" />
               </Link>
+              {/* Fora do link: botão dentro de link não é permitido e confunde leitor de tela. */}
+              {podeCancelar(p) && (
+                <div className="border-t border-linha px-4 py-3">
+                  <CancelarPedido pedido={p} aoCancelar={trocar} />
+                </div>
+              )}
             </li>
           ))}
         </ul>
