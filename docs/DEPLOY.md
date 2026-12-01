@@ -12,70 +12,58 @@ navegador ──HTTPS──> app web (estático)  ──HTTPS──> API (Render
 
 ---
 
-## Antes de começar
+## Jeito rápido: Blueprint (recomendado)
 
-- Uma conta no GitHub com este repositório (já existe).
-- Uma conta no Render: https://render.com (login com o GitHub, sem cartão no plano free).
-- Os três segredos abaixo. **Eu gerei estes valores para você. Não os coloque no código nem no
-  Git — eles vão só nas variáveis de ambiente do Render.** Se preferir, gere outros.
+O arquivo [`render.yaml`](../render.yaml) descreve os dois serviços. O Render lê esse arquivo e
+cria a API e o app web de uma vez, já apontando um para o outro.
 
-| Variável | Para que serve |
+1. Abra https://render.com/deploy?repo=https://github.com/Weslley122/meio-a-meio-projeto-pessoal
+   e entre com o GitHub (o plano free não pede cartão). Se o Render pedir, libere o acesso dele
+   a este repositório.
+2. Dê um nome ao Blueprint (qualquer um) e preencha **ADMIN_SENHA**: é a senha do Painel do dono
+   (telefone `99999999999`). O Render só pergunta essa vez.
+3. **Deploy Blueprint.** A API leva alguns minutos na primeira vez (compila o jar no Docker);
+   o app web, cerca de 1 minuto.
+
+O que o Blueprint já resolve sozinho:
+
+| Variável | Valor |
 |---|---|
-| `JWT_SECRET` | assina os tokens de login |
-| `APP_CRIPTO_CHAVE` | cifra o endereço no banco (Base64 de 32 bytes) |
-| `ADMIN_SENHA` | senha do painel do dono |
+| `JWT_SECRET`, `APP_CRIPTO_CHAVE` | gerados pelo Render: 256 bits em Base64, o formato que as duas pedem |
+| `CORS_ORIGIN` | `https://meio-a-meio-carlinho.onrender.com` |
+| `VITE_API_URL` | `https://meio-a-meio-carlinho-api.onrender.com/api` (entra no build e na CSP) |
+| `SERVER_FORWARDHEADERSSTRATEGY` | `framework`: a API lê o IP real que o proxy repassa, senão todo visitante teria o mesmo IP e o limite de login por IP bloquearia um por causa do outro |
 
-Os valores gerados estão na conversa com o Claude (não ficam no repositório de propósito).
+Também cria a regra que faz `/pedidos` ou `/termos` abertos direto entregarem o app (no Render
+o `web/public/_redirects` não vale; ele é do Netlify e do Cloudflare) e os cabeçalhos
+`frame-ancestors 'none'`, `nosniff` e `no-referrer`.
 
----
-
-## Passo 1 — API no Render
-
-1. No Render: **New → Web Service** e conecte este repositório do GitHub.
-2. Configure:
-   - **Root Directory:** `backend`
-   - **Runtime / Language:** Docker (ele acha o `backend/Dockerfile` sozinho)
-   - **Instance Type:** Free
-3. Em **Environment**, adicione as variáveis (cole os valores gerados):
-   - `JWT_SECRET`
-   - `APP_CRIPTO_CHAVE`
-   - `ADMIN_SENHA`
-   - `CORS_ORIGIN` → deixe `https://exemplo.temporario` por enquanto (ajustamos no Passo 3)
-4. **Create Web Service.** A primeira build demora alguns minutos (compila o jar).
-5. Quando terminar, o Render dá uma URL tipo `https://meio-a-meio-api.onrender.com`. **Guarde.**
-   - Teste abrindo `.../api/produtos` — deve vir um JSON com os produtos.
+**Endereços:** app em https://meio-a-meio-carlinho.onrender.com e API em
+https://meio-a-meio-carlinho-api.onrender.com (teste: `/api/produtos` devolve os 30 produtos).
+Os endereços saem do nome de cada serviço no `render.yaml`. Se o Render acrescentar um sufixo
+porque o nome já existe, troque `CORS_ORIGIN` na API e `VITE_API_URL` no app web pelos
+endereços que ele mostrar e faça um novo deploy do app web.
 
 > Se a build falhar, copie o log e mande para o Claude: ele lê e corrige.
 
 ---
 
-## Passo 2 — App web (estático)
+## Jeito manual (sem Blueprint)
 
-No mesmo Render: **New → Static Site**, conecte o mesmo repositório.
+Mesmo resultado, criando cada serviço à mão. Gere as duas chaves com
+`openssl rand -base64 32` (uma para `JWT_SECRET`, outra para `APP_CRIPTO_CHAVE`) e não as
+coloque no código nem no Git: elas vão só nas variáveis de ambiente do Render.
 
-- **Root Directory:** `web`
-- **Build Command:** `npm ci && npm run build`
-- **Publish Directory:** `web/dist`
-- **Environment** → adicione:
-  - `VITE_API_URL` = a URL da API do Passo 1 **com `/api` no fim**
-    (ex.: `https://meio-a-meio-api.onrender.com/api`)
+**API:** **New → Web Service**, este repositório, **Root Directory** `backend`, runtime Docker,
+instância Free. Variáveis: `JWT_SECRET`, `APP_CRIPTO_CHAVE`, `ADMIN_SENHA`,
+`SERVER_FORWARDHEADERSSTRATEGY=framework` e `CORS_ORIGIN` (por enquanto
+`https://exemplo.temporario`). Guarde a URL que o Render der.
 
-> Esse valor entra no build: é ele que o navegador chama e que a política de segurança (CSP)
-> libera. Sem ele, o app tenta falar com `localhost` e não acha a API.
+**App web:** **New → Static Site**, **Root Directory** `web`, **Build Command**
+`npm ci && npm run build`, **Publish Directory** `dist`. Variável `VITE_API_URL` = URL da API
+**com `/api` no fim**. Em **Redirects/Rewrites**, adicione `/*` → `/index.html` (Rewrite).
 
-**Create Static Site.** O Render dá outra URL, tipo `https://meio-a-meio.onrender.com`. **Guarde.**
-O arquivo `web/public/_redirects` já cuida das rotas do React (abrir `/pedidos` direto funciona).
-
----
-
-## Passo 3 — Ligar os dois
-
-1. Volte no serviço da **API** (Passo 1) → **Environment**.
-2. Troque `CORS_ORIGIN` pela URL do app web (Passo 2), **sem `/` no fim**:
-   `https://meio-a-meio.onrender.com`
-3. Salve. O Render reinicia a API sozinho.
-
-Pronto. Abra a URL do app web, entre no painel com telefone `99999999999` e a `ADMIN_SENHA`.
+**Ligar os dois:** na API, troque `CORS_ORIGIN` pela URL do app web, **sem `/` no fim**.
 
 ---
 

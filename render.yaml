@@ -1,0 +1,63 @@
+# Blueprint do Render: cria a API e o app web de uma vez, já ligados.
+# Abrir: https://render.com/deploy?repo=https://github.com/Weslley122/meio-a-meio-projeto-pessoal
+# Guia: docs/DEPLOY.md
+#
+# Os endereços são fixos pelo nome de cada serviço (meio-a-meio-carlinho e
+# meio-a-meio-carlinho-api .onrender.com), por isso CORS_ORIGIN e VITE_API_URL já vêm preenchidos.
+# Se mudar um nome aqui, mude também o endereço que aponta para ele.
+
+services:
+  # ---------- API (Spring Boot em Docker, banco H2 dentro do contêiner) ----------
+  - type: web
+    name: meio-a-meio-carlinho-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    region: virginia # a região do Render mais perto do Brasil
+    healthCheckPath: /api/produtos
+    envVars:
+      # Gerados pelo Render na criação: 256 bits em Base64, o formato que as duas chaves pedem.
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_CRIPTO_CHAVE
+        generateValue: true
+      # O Render pergunta na criação. É a senha do Painel (telefone 99999999999).
+      - key: ADMIN_SENHA
+        sync: false
+      - key: CORS_ORIGIN
+        value: https://meio-a-meio-carlinho.onrender.com
+      # Atrás do proxy do Render todo mundo chegaria com o mesmo IP, e o limite de login por IP
+      # bloquearia um visitante por causa de outro. Assim a API lê o IP real que o proxy repassa.
+      - key: SERVER_FORWARDHEADERSSTRATEGY
+        value: framework
+
+  # ---------- App web (React, site estático na CDN do Render; não "dorme") ----------
+  - type: web
+    name: meio-a-meio-carlinho
+    runtime: static
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      # Entra no build: é o endereço que o navegador chama e que a CSP libera.
+      - key: VITE_API_URL
+        value: https://meio-a-meio-carlinho-api.onrender.com/api
+      - key: NODE_VERSION
+        value: "22"
+    # Rotas do React: abrir /pedidos ou /termos direto entrega o index.html.
+    # (O web/public/_redirects faz isso no Netlify e no Cloudflare; o Render usa esta regra.)
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      # Em meta tag o navegador ignora frame-ancestors; aqui vai como cabeçalho (ver SECURITY.md).
+      - path: /*
+        name: Content-Security-Policy
+        value: frame-ancestors 'none'
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
