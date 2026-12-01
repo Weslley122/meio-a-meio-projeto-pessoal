@@ -30,7 +30,7 @@ public class Pedido {
     @Column(name = "forma_pagamento", nullable = false, length = 20)
     private String formaPagamento; // pix, cartao, dinheiro
 
-    // 0 = Pedido confirmado, 1 = Preparando, 2 = Saiu para entrega, 3 = Entregue
+    // 0 = Recebido, 1 = Separando, 2 = A caminho, 3 = Entregue, 4 = Cancelado pelo cliente
     @Column(nullable = false)
     private Integer status = 0;
 

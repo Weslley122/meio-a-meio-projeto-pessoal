@@ -49,6 +49,13 @@ public class PedidoController {
         return pedidoService.buscarPorId(id, usuario);
     }
 
+    /** O cliente cancela o próprio pedido (só antes de sair para entrega). */
+    @PostMapping("/{id}/cancelar")
+    public PedidoResponse cancelar(@PathVariable Long id) {
+        Usuario usuario = usuarioAutenticadoProvider.obterUsuarioLogado();
+        return pedidoService.cancelar(id, usuario);
+    }
+
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasRole('ADMIN')")
     public PedidoResponse atualizarStatus(@PathVariable Long id, @Valid @RequestBody StatusUpdateRequest req) {

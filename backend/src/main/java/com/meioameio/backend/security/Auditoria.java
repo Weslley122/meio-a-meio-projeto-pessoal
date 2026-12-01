@@ -59,6 +59,10 @@ public class Auditoria {
         LOG.info("evento=status_alterado admin={} pedido={} de={} para={} ip={}", adminId, pedidoId, de, para, ip());
     }
 
+    public void pedidoCancelado(Long usuarioId, Long pedidoId, int etapa) {
+        LOG.info("evento=pedido_cancelado usuario={} pedido={} etapa={} ip={}", usuarioId, pedidoId, etapa, ip());
+    }
+
     public void localizacaoLojaAlterada(Long adminId) {
         LOG.info("evento=loja_localizacao_alterada admin={} ip={}", adminId, ip());
     }

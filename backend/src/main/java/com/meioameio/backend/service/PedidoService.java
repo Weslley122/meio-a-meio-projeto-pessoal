@@ -26,6 +26,10 @@ public class PedidoService {
     private static final BigDecimal VALOR_MINIMO_FRETE_GRATIS = new BigDecimal("150.00");
     private static final BigDecimal TAXA_ENTREGA = new BigDecimal("20.00");
     private static final int ULTIMA_ETAPA = 3; // 0 recebido, 1 separando, 2 a caminho, 3 entregue
+    public static final int CANCELADO = 4;
+    // O cliente cancela sozinho enquanto o pedido está em "recebido" ou "separando".
+    // Depois que sai para entrega, só falando com a loja.
+    private static final int CANCELA_ATE = 1;
 
     private final PedidoRepository pedidoRepository;
     private final ProdutoRepository produtoRepository;
@@ -121,15 +125,50 @@ public class PedidoService {
         Pedido pedido = pedidoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Pedido não encontrado"));
         int atual = pedido.getStatus();
+        if (atual == CANCELADO) {
+            throw new RegraDeNegocioException("Esse pedido foi cancelado pelo cliente.");
+        }
         if (atual >= ULTIMA_ETAPA) {
             throw new RegraDeNegocioException("Esse pedido já foi entregue.");
         }
         if (novoStatus == null || novoStatus != atual + 1) {
             throw new RegraDeNegocioException("O pedido só pode avançar para a próxima etapa.");
         }
-        pedido.setStatus(novoStatus);
-        Pedido salvo = pedidoRepository.save(pedido);
-        auditoria.statusAlterado(admin.getId(), salvo.getId(), atual, novoStatus);
-        return new PedidoResponse(salvo);
+        if (pedidoRepository.trocarStatus(id, atual, novoStatus) == 0) {
+            throw new RegraDeNegocioException("O pedido mudou agora há pouco. Atualize a tela.");
+        }
+        auditoria.statusAlterado(admin.getId(), id, atual, novoStatus);
+        return recarregar(id);
+    }
+
+    /**
+     * O cliente cancela o próprio pedido, sem precisar falar com a loja, enquanto ele não saiu
+     * para entrega. Pedido de outra pessoa responde 404, como em buscarPorId (evita IDOR).
+     */
+    @Transactional
+    public PedidoResponse cancelar(Long id, Usuario cliente) {
+        Pedido pedido = pedidoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Pedido não encontrado"));
+        if (!pedido.getUsuario().getId().equals(cliente.getId())) {
+            throw new RecursoNaoEncontradoException("Pedido não encontrado");
+        }
+        int atual = pedido.getStatus();
+        if (atual == CANCELADO) {
+            throw new RegraDeNegocioException("Esse pedido já foi cancelado.");
+        }
+        if (atual > CANCELA_ATE) {
+            throw new RegraDeNegocioException(
+                    "O pedido já saiu para entrega e não pode mais ser cancelado pelo app. Fale com a loja.");
+        }
+        if (pedidoRepository.trocarStatus(id, atual, CANCELADO) == 0) {
+            throw new RegraDeNegocioException("O pedido mudou de etapa agora há pouco. Atualize a tela e tente de novo.");
+        }
+        auditoria.pedidoCancelado(cliente.getId(), id, atual);
+        return recarregar(id);
+    }
+
+    private PedidoResponse recarregar(Long id) {
+        return new PedidoResponse(pedidoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Pedido não encontrado")));
     }
 }

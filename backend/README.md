@@ -57,6 +57,7 @@ servidor e apague a pasta `data/`.
 | POST   | `/api/pedidos`                | logado        | Cria um pedido (calcula o frete sozinho)       |
 | GET    | `/api/pedidos/meus`           | logado        | Histórico de pedidos do usuário                |
 | GET    | `/api/pedidos/{id}`           | logado        | Detalhe de um pedido (dono ou admin)           |
+| POST   | `/api/pedidos/{id}/cancelar`  | logado (dono) | Cancela o pedido enquanto recebido/separando   |
 | GET    | `/api/pedidos/todos`          | **admin**     | Lista todos os pedidos (Painel)                |
 | PATCH  | `/api/pedidos/{id}/status`    | **admin**     | Avança o status do pedido                      |
 | GET    | `/api/loja/localizacao`       | público       | Localização (lat/lng) configurada da loja      |

@@ -214,6 +214,79 @@ class SegurancaTest {
                 .andExpect(status().isOk());
     }
 
+    // ---------- cancelamento pelo cliente ----------
+
+    private org.springframework.test.web.servlet.ResultActions cancelar(String token, long id) throws Exception {
+        return mvc.perform(post("/api/pedidos/" + id + "/cancelar").header("Authorization", "Bearer " + token));
+    }
+
+    private void avancar(String admin, long id, int status) throws Exception {
+        mvc.perform(patch("/api/pedidos/" + id + "/status").header("Authorization", "Bearer " + admin)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":%d}".formatted(status)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Cliente cancela o próprio pedido na hora, e só uma vez")
+    void clienteCancelaPedido() throws Exception {
+        String cliente = registrar(novoTelefone(), "");
+        long id = criarPedido(cliente, pedidoSimples()).get("id").asLong();
+
+        cancelar(cliente, id).andExpect(status().isOk()).andExpect(jsonPath("$.status").value(4));
+        cancelar(cliente, id).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Cliente ainda cancela com o pedido em separação")
+    void cancelaDuranteSeparacao() throws Exception {
+        String cliente = registrar(novoTelefone(), "");
+        long id = criarPedido(cliente, pedidoSimples()).get("id").asLong();
+        avancar(login(ADMIN_TELEFONE, ADMIN_SENHA), id, 1);
+
+        cancelar(cliente, id).andExpect(status().isOk()).andExpect(jsonPath("$.status").value(4));
+    }
+
+    @Test
+    @DisplayName("Depois que o pedido sai para entrega, o app não cancela mais")
+    void naoCancelaACaminho() throws Exception {
+        String cliente = registrar(novoTelefone(), "");
+        long id = criarPedido(cliente, pedidoSimples()).get("id").asLong();
+        String admin = login(ADMIN_TELEFONE, ADMIN_SENHA);
+        avancar(admin, id, 1);
+        avancar(admin, id, 2);
+
+        cancelar(cliente, id).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/pedidos/" + id).header("Authorization", "Bearer " + cliente))
+                .andExpect(jsonPath("$.status").value(2));
+    }
+
+    @Test
+    @DisplayName("IDOR: cliente não cancela o pedido de outro cliente")
+    void naoCancelaPedidoDeOutro() throws Exception {
+        String dono = registrar(novoTelefone(), "");
+        String curioso = registrar(novoTelefone(), "");
+        long id = criarPedido(dono, pedidoSimples()).get("id").asLong();
+
+        cancelar(curioso, id).andExpect(status().isNotFound());
+        mvc.perform(get("/api/pedidos/" + id).header("Authorization", "Bearer " + dono))
+                .andExpect(jsonPath("$.status").value(0));
+    }
+
+    @Test
+    @DisplayName("Admin não avança um pedido que o cliente cancelou")
+    void adminNaoAvancaCancelado() throws Exception {
+        String cliente = registrar(novoTelefone(), "");
+        long id = criarPedido(cliente, pedidoSimples()).get("id").asLong();
+        cancelar(cliente, id).andExpect(status().isOk());
+
+        mvc.perform(patch("/api/pedidos/" + id + "/status").header("Authorization", "Bearer " + login(ADMIN_TELEFONE, ADMIN_SENHA))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":5}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(patch("/api/pedidos/" + id + "/status").header("Authorization", "Bearer " + login(ADMIN_TELEFONE, ADMIN_SENHA))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":1}"))
+                .andExpect(status().isBadRequest());
+    }
+
     // ---------- validação de entrada e regra de negócio ----------
 
     @Test
